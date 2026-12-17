@@ -1,5 +1,5 @@
 $REPO = "NohamR/RMHook-Win"
-$FILE = "paho-mqtt3as.dll"
+$FILE = "WinSparkle.dll"
 
 $TempDir = [System.IO.Path]::GetTempPath()
 $DestPath = Join-Path $TempDir $FILE

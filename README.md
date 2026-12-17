@@ -4,7 +4,7 @@ A Windows port of [RMHook](https://github.com/NohamR/RMHook) for the reMarkable 
 
 ## Overview
 
-RMHook-Win intercepts the reMarkable Desktop app's Qt networking layer and patches outgoing requests to the configured host and port. It is designed for the Windows reMarkable Desktop client and uses a DLL proxy for `paho-mqtt3as.dll`.
+RMHook-Win intercepts the reMarkable Desktop app's Qt networking layer and patches outgoing requests to the configured host and port. It is designed for the Windows reMarkable Desktop client and uses a DLL proxy for `WinSparkle.dll`.
 
 ## Other platforms
 
@@ -16,7 +16,6 @@ RMHook-Win intercepts the reMarkable Desktop app's Qt networking layer and patch
 
 - Network request interception and redirection
 - WebSocket connection patching
-- MQTT URI modification for screen sharing features
 
 ## Compatibility
 
@@ -43,7 +42,7 @@ irm https://raw.githubusercontent.com/NohamR/RMHook-Win/refs/heads/main/scripts/
 
 #### Step 1: Build or obtain the proxy DLL
 
-Build the `paho-mqtt3as-proxy` project with [Visual Studio](https://visualstudio.microsoft.com/downloads/) using `paho-mqtt3as-proxy.slnx`, or use an existing `paho-mqtt3as.dll` built from this repo.
+Build the `rm-proxy` project with [Visual Studio](https://visualstudio.microsoft.com/downloads/) using `rm-proxy.slnx`, or use an existing `WinSparkle.dll` built from this repo.
 
 #### Step 2: Install the hook
 
@@ -62,7 +61,7 @@ Or with the batch wrapper:
 
 If you want to install a custom DLL build:
 ```powershell
-.\scripts\install-hook.ps1 -Action install -SourcePath "C:\path\to\paho-mqtt3as.dll"
+.\scripts\install-hook.ps1 -Action install -SourcePath "C:\path\to\WinSparkle.dll"
 ```
 
 The script expects the Windows reMarkable install folder at:
@@ -72,7 +71,7 @@ C:\Program Files\reMarkable
 
 #### Step 3: Restore the original DLL
 
-To remove the proxy and restore the original `paho-mqtt3as.dll`:
+To remove the proxy and restore the original `WinSparkle.dll`:
 ```powershell
 .\scripts\install-hook.ps1 -Action restore
 ```
@@ -100,7 +99,7 @@ If the config file does not exist, it will be created automatically with default
 
 ## How it works
 
-The project builds a proxy DLL for `paho-mqtt3as.dll` that re-exports all original functions. It hooks specific Qt network functions (`QNetworkAccessManager::createRequest`, `QWebSocket::open` and `MQTTAsync_createWithOptions`) to intercept and modify outgoing requests from the reMarkable Desktop app. The hooks redirect traffic to the configured host and port, allowing the app to communicate with a self-hosted rmfakecloud server instead of the official reMarkable cloud.
+The project builds a proxy DLL for `WinSparkle.dll` that re-exports all original functions. It hooks specific Qt network functions (`QNetworkAccessManager::createRequest` and `QWebSocket::open`) to intercept and modify outgoing requests from the reMarkable Desktop app. The hooks redirect traffic to the configured host and port, allowing the app to communicate with a self-hosted rmfakecloud server instead of the official reMarkable cloud.
 
 ## Troubleshooting
 

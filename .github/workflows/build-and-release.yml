@@ -23,14 +23,14 @@ jobs:
       uses: microsoft/setup-msbuild@v2
 
     - name: Build the proxy DLL
-      run: msbuild paho-mqtt3as-proxy.slnx /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+      run: msbuild rm-proxy.slnx /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
 
     - name: Upload Build Artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: paho-mqtt3as-dll
+        name: WinSparkle-dll
         # By default, x64 MSBuild outputs go to x64\Release\ for the solution.
-        path: x64/Release/paho-mqtt3as.dll
+        path: x64/Release/WinSparkle.dll
 
   release:
     needs: build
@@ -41,7 +41,7 @@ jobs:
     - name: Download Artifacts
       uses: actions/download-artifact@v4
       with:
-        name: paho-mqtt3as-dll
+        name: WinSparkle-dll
         path: ./release-artifacts
         
     - name: Create Draft Release
@@ -49,5 +49,5 @@ jobs:
       with:
         tag_name: ${{ inputs.tag || github.ref_name }}
         draft: true
-        files: ./release-artifacts/paho-mqtt3as.dll
+        files: ./release-artifacts/WinSparkle.dll
         generate_release_notes: true

@@ -26,7 +26,7 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="paho-mqtt3as.def">
+    <None Include="WinSparkle.def">
       <Filter>Fichiers sources</Filter>
     </None>
   </ItemGroup>
@@ -36,7 +36,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <MASM Include="paho-mqtt3as.asm">
+    <MASM Include="WinSparkle.asm">
       <Filter>Fichiers sources</Filter>
     </MASM>
   </ItemGroup>

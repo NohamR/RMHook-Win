@@ -1,5 +1,5 @@
 <#
-Installs or restores a paho-mqtt3as proxy DLL into "C:\Program Files\reMarkable".
+Installs or restores a WinSparkle proxy DLL into "C:\Program Files\reMarkable".
 Usage examples:
   .\install-hook.ps1 -Action install
   .\install-hook.ps1 -Action install -SourcePath "C:\some\path\my.dll"
@@ -16,21 +16,21 @@ param(
 )
 
 $InstallDir   = "C:\Program Files\reMarkable"
-$TargetName   = "paho-mqtt3as.dll"
-$OrigName     = "paho-mqtt3as_orig.dll"
+$TargetName   = "WinSparkle.dll"
+$OrigName     = "WinSparkle_orig.dll"
 $TargetPath   = Join-Path $InstallDir $TargetName
 $OrigPath     = Join-Path $InstallDir $OrigName
 
 $RepoRoot       = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$DefaultDebug   = Join-Path $RepoRoot "paho-mqtt3as-proxy\x64\Debug\paho-mqtt3as.dll"
-$DefaultRelease = Join-Path $RepoRoot "paho-mqtt3as-proxy\x64\Release\paho-mqtt3as.dll"
-$LegacyDebug    = Join-Path $RepoRoot "x64\Debug\paho-mqtt3as.dll"
-$LegacyRelease  = Join-Path $RepoRoot "x64\Release\paho-mqtt3as.dll"
+$DefaultDebug   = Join-Path $RepoRoot "rm-proxy\x64\Debug\WinSparkle.dll"
+$DefaultRelease = Join-Path $RepoRoot "rm-proxy\x64\Release\WinSparkle.dll"
+$LegacyDebug    = Join-Path $RepoRoot "x64\Debug\WinSparkle.dll"
+$LegacyRelease  = Join-Path $RepoRoot "x64\Release\WinSparkle.dll"
 
 function Show-Help {
     "Actions:"
-    "  install    - rename existing paho-mqtt3as.dll -> paho-mqtt3as_orig.dll (if present) and copy proxy DLL into place."
-    "  restore    - remove proxy DLL (if present) and rename paho-mqtt3as_orig.dll back to paho-mqtt3as.dll."
+    "  install    - rename existing WinSparkle.dll -> WinSparkle_orig.dll (if present) and copy proxy DLL into place."
+    "  restore    - remove proxy DLL (if present) and rename WinSparkle_orig.dll back to WinSparkle.dll."
     ""
     "Examples:"
     "  .\install-hook.ps1 -Action install"

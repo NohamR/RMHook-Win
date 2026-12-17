@@ -3,9 +3,7 @@
 #include <iterator>
 #include <shlobj.h>
 #include <filesystem>
-#include <algorithm>
 #include <cctype>
-#include <cstring>
 #include <cstdlib>
 #include <string>
 #include <system_error>
@@ -63,11 +61,6 @@ static void Log(const std::string& msg)
 	{
 		file << msg << std::endl;
 	}
-}
-
-static std::string SafeCString(const char* value)
-{
-	return value ? std::string(value) : std::string("(null)");
 }
 
 static std::string QStringToUtf8String(const QString& value)
@@ -454,125 +447,6 @@ static void __fastcall hookedWebSocketOpen(
 	}
 	originalWebSocketOpen(self, req);
 }
-
-
-using MQTTAsync_createWithOptions_t = int (__cdecl*)(
-	void** handle,
-	const char* serverURI,
-	const char* clientId,
-	int persistence_type,
-	void* persistence_context,
-	void* options
-);
-
-// Patch a paho URI: "ssl://host.remarkable.com:port" -> "ssl://proxy:port"
-// Returns patched string, or empty if no patch needed.
-static std::string PatchMqttUri(const char* uri)
-{
-	if (!uri)
-	{
-		return {};
-	}
-
-	const std::string original(uri);
-	const size_t schemeEnd = original.find("://");
-	const size_t hostStart = (schemeEnd != std::string::npos) ? schemeEnd + 3 : 0;
-	size_t hostEnd = original.find_first_of(":/", hostStart);
-	if (hostEnd == std::string::npos)
-	{
-		hostEnd = original.size();
-	}
-
-	const std::string origHost = original.substr(hostStart, hostEnd - hostStart);
-	std::string hostLower = origHost;
-	std::transform(hostLower.begin(), hostLower.end(), hostLower.begin(),
-		[](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-
-	static constexpr const char* kSuffixes[] = {
-		".remarkable.com",
-		".remarkable.engineering",
-	};
-
-	bool shouldPatch = false;
-	for (const char* suffix : kSuffixes)
-	{
-		const size_t suffixLength = std::strlen(suffix);
-		if (hostLower.size() >= suffixLength &&
-			hostLower.compare(hostLower.size() - suffixLength, suffixLength, suffix) == 0)
-		{
-			shouldPatch = true;
-			break;
-		}
-	}
-	if (!shouldPatch)
-	{
-		return {};
-	}
-
-	std::string patched = original;
-	patched.replace(hostStart, hostEnd - hostStart, gConfiguredHost);
-
-	const std::string configuredPort = std::to_string(gConfiguredPort);
-	const size_t hostAfter = hostStart + gConfiguredHost.size();
-	if (hostAfter < patched.size() && patched[hostAfter] == ':')
-	{
-		const size_t colonPos = hostAfter;
-		size_t numEnd = patched.find_first_not_of("0123456789", colonPos + 1);
-		if (numEnd == std::string::npos)
-		{
-			numEnd = patched.size();
-		}
-		patched.replace(colonPos + 1, numEnd - colonPos - 1, configuredPort);
-	}
-	else
-	{
-		patched.insert(hostAfter, ":" + configuredPort);
-	}
-	return patched;
-}
-
-extern "C" int __cdecl FakeMQTTAsync_createWithOptions(
-	void** handle,
-	const char* serverURI,
-	const char* clientId,
-	int persistence_type,
-	void* persistence_context,
-	void* options)
-{
-	std::string message("[MQTT] MQTTAsync_createWithOptions URI: ");
-	message += SafeCString(serverURI);
-	message += " ClientId: ";
-	message += SafeCString(clientId);
-	message += " PersistenceType: ";
-	message += std::to_string(persistence_type);
-	Log(message);
-
-	auto originalMQTTAsyncCreate =
-		reinterpret_cast<MQTTAsync_createWithOptions_t>(paho_mqtt3as.OrignalMQTTAsync_createWithOptions);
-	if (!originalMQTTAsyncCreate)
-	{
-		Log("[ERROR] Original MQTTAsync_createWithOptions is not loaded");
-		return -1;
-	}
-
-	const char* finalUri = serverURI;
-	std::string patched = PatchMqttUri(serverURI);
-	if (!patched.empty())
-	{
-		finalUri = patched.c_str();
-	}
-	int ret = originalMQTTAsyncCreate(
-		handle,
-		finalUri,
-		clientId,
-		persistence_type,
-		persistence_context,
-		options
-	);
-	Log("[MQTT] originalMQTTAsyncCreate returned " + std::to_string(ret) + " Final URI: " + SafeCString(finalUri));
-	return ret;
-}
-
 
 
 static void* ResolveExport(HMODULE module, const char* symbol)
