@@ -1,5 +1,5 @@
 $REPO = "NohamR/RMHook-Win"
-$BRANCH = "winsparkle-proxy"
+$BRANCH = "main"
 
 # Release asset for this branch. On the paho-mqtt3as branch use:
 # $RELEASE_URL = "https://github.com/$REPO/releases/download/v1.2/paho-mqtt3as.dll"
