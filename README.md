@@ -24,6 +24,8 @@ Newer reMarkable Desktop versions no longer ship `paho-mqtt3as.dll`, so this bra
 - **`main` (`WinSparkle.dll` proxy):** supports every reMarkable Desktop version, including releases where `paho-mqtt3as.dll` is no longer present.
 - **[`paho-mqtt3as-proxy`](https://github.com/NohamR/RMHook-Win/tree/paho-mqtt3as-proxy) (`paho-mqtt3as.dll` proxy):** legacy branch, compatible with reMarkable Desktop up to v3.27.x.
 
+Tested and working on:
+- reMarkable Desktop v3.29.0 (released 2026-10-15)
 <p align="center">
   <img src="docs/latest.png" width="45%" />
   <img src="docs/rm.png" width="45%" />
