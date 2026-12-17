@@ -36,7 +36,7 @@ RMHook-Win intercepts the reMarkable Desktop app's Qt networking layer and patch
 
 Run in a PowerShell terminal with administrator privileges:
 ```powershell
-irm https://raw.githubusercontent.com/NohamR/RMHook-Win/refs/heads/main/scripts/download-and-install.ps1 | iex
+irm https://raw.githubusercontent.com/NohamR/RMHook-Win/refs/heads/paho-mqtt3as-proxy/scripts/download-and-install.ps1 | iex
 ```
 
 ### Manual installation

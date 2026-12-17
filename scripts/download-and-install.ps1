@@ -1,5 +1,11 @@
 $REPO = "NohamR/RMHook-Win"
-$FILE = "paho-mqtt3as.dll"
+$BRANCH = "paho-mqtt3as-proxy"
+
+# Pinned release asset for the legacy paho-mqtt3as proxy.
+$RELEASE_URL = "https://github.com/$REPO/releases/download/v1.2/paho-mqtt3as.dll"
+
+# Derive the downloaded file name from the release URL path.
+$FILE = [System.IO.Path]::GetFileName(([uri]$RELEASE_URL).AbsolutePath)
 
 $TempDir = [System.IO.Path]::GetTempPath()
 $DestPath = Join-Path $TempDir $FILE
@@ -8,10 +14,10 @@ $InstallScriptPath = Join-Path $TempDir "install-hook.ps1"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 Write-Host "[INFO] Downloading $FILE..."
-Invoke-WebRequest -Uri "https://github.com/$REPO/releases/latest/download/$FILE" -OutFile $DestPath -UseBasicParsing
+Invoke-WebRequest -Uri $RELEASE_URL -OutFile $DestPath -UseBasicParsing
 
 Write-Host "[INFO] Downloading install script..."
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/$REPO/refs/heads/main/scripts/install-hook.ps1" -OutFile $InstallScriptPath -UseBasicParsing
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/$REPO/refs/heads/$BRANCH/scripts/install-hook.ps1" -OutFile $InstallScriptPath -UseBasicParsing
 
 Write-Host "[INFO] Running install script..."
 # Run the downloaded script, bypassing execution policies
