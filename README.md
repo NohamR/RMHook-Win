@@ -6,6 +6,8 @@ A Windows port of [RMHook](https://github.com/NohamR/RMHook) for the reMarkable 
 
 RMHook-Win intercepts the reMarkable Desktop app's Qt networking layer and patches outgoing requests to the configured host and port. It is designed for the Windows reMarkable Desktop client and uses a DLL proxy for `WinSparkle.dll`.
 
+Newer reMarkable Desktop versions no longer ship `paho-mqtt3as.dll`, so this branch targets `WinSparkle.dll` instead, which works across all app versions. The [`paho-mqtt3as-proxy`](https://github.com/NohamR/RMHook-Win/tree/paho-mqtt3as-proxy) branch is kept as a legacy version of the old `paho-mqtt3as.dll` proxy.
+
 ## Other platforms
 
 - **[RMHook](https://github.com/NohamR/RMHook)**: macOS Desktop
@@ -19,8 +21,8 @@ RMHook-Win intercepts the reMarkable Desktop app's Qt networking layer and patch
 
 ## Compatibility
 
-**Tested and working on:**
-- reMarkable Desktop v3.27.3 (released 2026-08-20)
+- **`main` (`WinSparkle.dll` proxy):** supports every reMarkable Desktop version, including releases where `paho-mqtt3as.dll` is no longer present.
+- **[`paho-mqtt3as-proxy`](https://github.com/NohamR/RMHook-Win/tree/paho-mqtt3as-proxy) (`paho-mqtt3as.dll` proxy):** legacy branch, compatible with reMarkable Desktop up to v3.27.x.
 
 <p align="center">
   <img src="docs/latest.png" width="45%" />
@@ -100,6 +102,8 @@ If the config file does not exist, it will be created automatically with default
 ## How it works
 
 The project builds a proxy DLL for `WinSparkle.dll` that re-exports all original functions. It hooks specific Qt network functions (`QNetworkAccessManager::createRequest` and `QWebSocket::open`) to intercept and modify outgoing requests from the reMarkable Desktop app. The hooks redirect traffic to the configured host and port, allowing the app to communicate with a self-hosted rmfakecloud server instead of the official reMarkable cloud.
+
+Because newer app versions removed `paho-mqtt3as.dll` and no longer use MQTT, the MQTT hook was dropped and the proxy target moved to `WinSparkle.dll`, which is present across all versions.
 
 ## Troubleshooting
 
